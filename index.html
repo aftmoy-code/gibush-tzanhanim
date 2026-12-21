@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>גיבוש צנחנים</title>
+<meta name="claude:search" content="Hebrew right-to-left field tool for running a physical selection day (gibush). The event date is set in the header. Evaluators add candidates by number, mark each heat as run and then tap who arrived in sprints, stretcher, hill runs and sandbags, rate group dynamics and conduct, and get an averaged ranking with CSV export. Maroon header with a red winged-snake shield emblem, large number tiles, stopwatch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0a0f);--ink:light-dark(#2a0d14,#fbeef0);--soft:light-dark(#f8ecee,#2c1219);--line:light-dark(#dcbfc5,#5a2c38);--mute:light-dark(#74505a,#d0a9b2);--red:#7d1228;--deep:#560a1a;--hot:light-dark(#b3152f,#ff8093);--boot:light-dark(#7a4024,#dba27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Karantina,Assistant,Arial,sans-serif;font-weight:700;line-height:1;margin:0}
+h2{font-size:38px}p{margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+button{cursor:pointer;font-weight:700;touch-action:manipulation}
+.main{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{accent-color:var(--hot);padding:0;border:0;width:100%;background:none}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mute{color:var(--mute);font-size:15px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:relative;background:var(--red);color:#fff;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .wrap{position:relative;min-height:170px;padding-block:22px 40px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+h1{font-size:clamp(44px,9vw,64px)}
+#emblem{position:absolute;left:16px;top:16px;height:138px;width:auto;filter:drop-shadow(0 3px 5px #3a061188)}h1{max-width:calc(100% - 105px)}
+.when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;max-width:calc(100% - 105px)}.when input{background:#fff;color:#2a0d14;color-scheme:light;border:0;width:160px}
+#sync{background:#fff;color:#560a1a;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
+@media(max-width:700px){header use{display:none}#emblem{height:122px}}
+@media(min-width:701px){header use{translate:170px 0}}
+nav{position:sticky;top:0;z-index:5;background:var(--deep)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#fff;padding-inline:14px}
+nav button[aria-selected=true]{background:#fff;color:#560a1a}
+</style>
+<header>
+<svg viewBox="0 0 1200 260" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#640d20"/><stop offset="1" stop-color="#a8283f"/></linearGradient>
+<g id="para"><path d="M-46 0C-46-58 46-58 46 0Q34-9 23 0Q11-9 0 0Q-11-9-23 0Q-34-9-46 0Z" fill="#fff"/><path d="M0-43C32-43 46-24 46 0Q34-9 23 0Q20-32 0-43Z" fill="#e3bcc4"/><path d="M-46 0L-3 58M-23 0L-2 58M0 0V58M23 0L2 58M46 0L3 58" stroke="#fff" stroke-width="1.3" fill="none"/><circle cy="60" r="5" fill="#3a0611"/><path d="M-6 65h12l1 17-3 14h-3l-1-12-1 12h-3l-3-14z" fill="#3a0611"/></g></defs>
+<path fill="url(#sky)" d="M0 0h1200v260H0z"/>
+<use href="#para" transform="translate(110 95)"/><use href="#para" transform="translate(268 72) scale(.62)"/><use href="#para" transform="translate(370 130) scale(.42)" opacity=".8"/><use href="#para" transform="translate(205 160) scale(.36)" opacity=".7"/><use href="#para" transform="translate(470 62) scale(.3)" opacity=".6"/>
+<path d="M0 214C180 170 330 236 520 206S860 160 1200 214V260H0z" fill="#7d1228"/><path d="M0 240C240 200 420 254 680 232S1010 212 1200 240V260H0z" fill="#560a1a"/></svg>
+<div class="wrap"><img id="emblem" src="emblem.png" alt="סמל חטיבת הצנחנים"><h1 id="name">גיבוש צנחנים</h1><div class="when"><label for="date">תאריך הגיבוש</label><input type="date" id="date" data-c="date"></div><span id="sync" role="status">טוען נתונים</span></div>
+</header>
+<nav><div class="wrap" id="tabs" role="tablist"></div></nav>
+
+<style>
+main{padding-block:24px 110px}main>*+*{margin-top:18px}
+.bar{background:var(--soft);border-radius:14px;padding:14px;justify-content:space-between}
+.bar .num{font-size:44px;min-width:1.2em;text-align:center}
+.bar .row button{min-width:48px}
+#clock{font-size:44px;direction:ltr;min-width:3.6em;text-align:center}
+#laps{direction:ltr;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.hit{border:0;border-radius:0;background:var(--red);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;width:100%}
+.hit.lock{background:light-dark(#8f6670,#4a2a33)}.hit:active{background:var(--deep)}
+.hit .no{background:#fff;color:#560a1a;border-radius:7px;padding:5px 10px 2px;font-size:36px}
+.hit .ct{font-size:56px}
+.tile .row{flex-wrap:nowrap;padding:8px;gap:6px}.tile .row button{width:44px;flex:none;padding:0;font-size:22px}.tile input{width:100%}
+.lead .hit .no{box-shadow:0 0 0 3px #ff9aa9}
+.out{opacity:.55}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.person{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:8px}
+.person .num{font-size:34px;min-width:1.6em;text-align:center}.person button{padding-inline:10px}.person button:first-of-type{flex:1}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.add form{background:var(--soft);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.add .row{flex-wrap:nowrap}.add input{width:100%}.add button{flex:none}
+label{font-weight:700}
+.st{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;align-items:center;padding-block:8px;border-top:1px solid var(--line)}
+.st input{width:100%;padding-inline:6px}.st.h{border:0;font-size:14px;color:var(--mute);font-weight:700}
+.dyn{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.dyn article{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.dyn .num{font-size:44px;color:var(--hot)}.dyn label{display:flex;justify-content:space-between}.dyn output{font-size:22px;color:var(--hot)}
+textarea{width:100%;min-height:72px;resize:vertical}
+.res{border-top:1px solid var(--line);padding-block:14px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+.res>.num{font-size:44px}.res .sc{font-size:36px;color:var(--hot)}
+.track{height:20px;background:var(--soft);border-radius:5px;overflow:hidden}.track i{display:block;height:100%;background:var(--red)}
+.res .more{grid-column:2/-1;font-size:15px}.res:first-child>.num{color:var(--hot)}
+.empty{background:var(--soft);border-radius:14px;padding:36px 20px;text-align:center}.empty button{margin-top:14px}
+#toast{position:fixed;inset-inline:16px;bottom:18px;max-width:460px;margin:auto;background:#2a0d14;color:#fff;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:9}
+#toast button{background:#fff;color:#560a1a;border:0}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);max-width:min(420px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#2a0d14aa}dialog p{margin-block:12px 18px}
+</style>
+<main class="wrap" id="view"></main>
+<div id="toast" role="status" hidden><span></span><button id="undo">ביטול</button></div>
+<dialog id="ask"><h2>לפתוח גיבוש חדש?</h2><p>כל המועמדים, הספירות וההערות יימחקו לכל המעריכים. מומלץ לייצא קודם את הסיכום.</p><div class="row"><button class="main" id="yes">מחיקה והתחלה מחדש</button><button id="no">חזרה</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ST=[['sprints','ספרינטים',26],['stretcher','אלונקה',8],['hillRun','עליות',10],['sandbags','שקי חול',0]];
+const RATE=[['dynamicsScore','דינמיקה קבוצתית'],['personalConductScore','התנהלות אישית']];
+const TABS=[['setup','הקמה'],...ST.map(s=>[s[0],s[1]]),['dynamics','דינמיקה'],['summary','סיכום']];
+const REC=['טרם הוחלט','מתאים','גבולי','לא מתאים'];
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('gib-'+k));localStorage.setItem('gib-'+k,JSON.stringify(v))}catch{return null}};
+const blank=n=>({number:n,sprints:0,sprintsNote:'',stretcher:0,stretcherNote:'',hillRun:0,hillRunNote:'',sandbags:0,sandbagsNote:'',dynamicsScore:5,personalConductScore:5,notes:'',out:false,rec:0});
+const SET='settings/main';
+let tab=ls('tab')||'setup',base=ls('base')||{},pend=ls('pend')||{},fly={},db=null,dl=null,mode='load',filter='',sort='number',undoFn=null,retry=0,late=false;
+
+/* data: every edit is kept on the device first, then sent */
+const merge=(a,b)=>!a||b.t!=='upd'?b:a.t==='del'?a:{...a,d:{...a.d,...b.d}};
+const apply=(d,o)=>!o?d:o.t==='del'?undefined:o.t==='set'?o.d:(d||o.p)?{...d,...o.d}:d;
+const read=p=>apply(apply(base[p],fly[p]),pend[p]);
+const people=()=>[...new Set([...Object.keys(base),...Object.keys(fly),...Object.keys(pend)])].filter(p=>p.startsWith('candidates/')).map(read).filter(Boolean).sort((a,b)=>a.number-b.number);
+const conf=()=>read(SET)||{};
+const cfg=(k,s)=>{const v=conf()[k+'_'+s[0]];return v??{r:0,m:s[2]}[k]};
+const keep=()=>{const all={...pend};for(const p in fly)all[p]=pend[p]?merge(fly[p],pend[p]):fly[p];ls('pend',all);ls('base',base)};
+const put=(p,t,d,x)=>{pend[p]=merge(pend[p],{t,d,...x});if(p===SET)pend[p].p=1;keep();status();flush()};
+const edit=(n,d)=>put('candidates/'+n,'upd',d),setc=d=>put(SET,'upd',d);
+async function send(p,o){
+  const r=db.doc(p);
+  if(o.t==='del')return r.delete();
+  if(o.t==='set'){
+    if(!o.force){const s=await r.get();if(s.exists){const b=blank(o.d.number),x=Object.fromEntries(Object.entries(o.d).filter(([k,v])=>v!==b[k]));if(Object.keys(x).length)await r.update(x);return s.data()}}
+    return r.set(o.d)}
+  if(p===SET){const s=await r.get();if(!s.exists)return r.set(o.d)}
+  return r.update(o.d)}
+function flush(){
+  if(!db)return;
+  for(const p of Object.keys(pend)){
+    if(Object.keys(fly).length>3)break;if(fly[p])continue;
+    const o=fly[p]=pend[p];delete pend[p];
+    let again=true;send(p,o).then(old=>{const v=old&&o.t==='set'?{...old,...Object.fromEntries(Object.entries(o.d).filter(([k,x])=>x!==blank(o.d.number)[k]))}:apply(base[p],o);if(v)base[p]=v;else delete base[p];delete fly[p]},
+    e=>{delete fly[p];if(e?.code==='invalid_argument'){say('שינוי אחד לא נשמר: המועמד הוסר או שאין לך הרשאת עריכה');draw()}
+      else{pend[p]=merge(o,pend[p]||{t:'upd',d:{}});if(e?.code==='quota_exceeded'||e?.code==='revoked'||e?.code==='not_granted')mode='local',db=null;else{again=false;clearTimeout(retry);retry=setTimeout(flush,4000)}}})
+    .finally(()=>{keep();status();if(again)flush()});
+  }}
+function status(){const n=Object.keys(pend).length+Object.keys(fly).length;
+  $('sync').textContent=mode==='load'?'טוען נתונים':mode==='local'?'נשמר במכשיר הזה בלבד':!navigator.onLine||late?'אין חיבור, נשמר במכשיר'+(n?` (${n} ממתינים)`:''):n?'שומר':'נשמר בענן'}
+addEventListener('online',()=>{status();flush()});addEventListener('offline',status);
+
+/* scoring: each station is relative to the best active candidate in it */
+function scores(){const all=people(),act=all.filter(c=>!c.out),top={};
+  ST.forEach(s=>top[s[0]]=Math.max(0,...act.map(c=>c[s[0]]||0)));
+  const parts=[...ST.map(s=>[s[0],1,c=>top[s[0]]?(c[s[0]]||0)/top[s[0]]:0]),...RATE.map(s=>[s[0],1,c=>(c[s[0]]||0)/10])];
+  const W=parts.reduce((a,x)=>a+x[1],0)||1;
+  return{top,all:all.map(c=>({...c,score:Math.round(parts.reduce((a,x)=>a+x[1]*Math.min(1,x[2](c)),0)/W*1000)/10})).sort((a,b)=>a.out-b.out||b.score-a.score||a.number-b.number)}}
+
+/* stopwatch */
+let sw=ls('sw')||{on:0,acc:0,laps:[]};
+const el=()=>sw.acc+(sw.on?Date.now()-sw.on:0),fmt=ms=>{const d=Math.floor(ms/100);return Math.floor(d/600)+':'+String(Math.floor(d/10)%60).padStart(2,'0')+'.'+d%10};
+setInterval(()=>{if(sw.on&&$('clock'))$('clock').textContent=fmt(el())},100);
+function clock(){if(!$('clock'))return;$('clock').textContent=fmt(el());$('go').textContent=sw.on?'עצירה':'הזנקה';$('lap').textContent=sw.on?'הקפה':'איפוס';$('laps').textContent=sw.laps.map((x,i)=>`${i+1}) ${fmt(x)}`).join('   ')}
+
+const none='<div class="empty"><h2>עוד אין מועמדים</h2><p class="mute">מוסיפים מספרים במסך ההקמה, והם מופיעים בכל התחנות.</p><button class="main" data-a="tab" data-v="setup">להוספת מועמדים</button></div>';
+function frame(){ls('tab',tab);
+  $('tabs').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${t[0]===tab}" data-a="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
+  const s=ST.find(x=>x[0]===tab);
+  $('view').innerHTML=s?`<h2>${s[1]}</h2><div class="row bar"><div class="row"><b>מקצים שבוצעו</b><button data-a="round" data-v="-1" aria-label="הפחתת מקצה">−</button><span class="num" id="round"></span><button class="main" data-a="round" data-v="1" aria-label="מקצה בוצע">+</button><b id="of"></b></div><div class="row"><span class="num" id="clock"></span><button class="main" id="go" data-a="go"></button><button id="lap" data-a="lap"></button></div><div id="laps" class="mute"></div></div><div class="row"><input id="filter" inputmode="numeric" placeholder="חיפוש מספר" aria-label="חיפוש מספר" value="${esc(filter)}" style="width:150px"><select id="sort" aria-label="מיון"><option value="number">לפי מספר</option><option value="count"${sort==='count'?' selected':''}>לפי ספירה</option></select><span class="mute" id="hint"></span></div><div id="list"></div>`
+  :tab==='setup'?`<div class="add"><form id="one"><h2>הוספת מועמד</h2><label for="n1">מספר</label><div class="row"><input id="n1" inputmode="numeric" maxlength="5" autocomplete="off"><button class="main">הוספה</button></div></form></div><div id="list"></div>`
+  :tab==='dynamics'?`<h2>דינמיקה והתנהלות</h2><p class="mute">ציון מ־1 עד 10. כל מועמד מתחיל מ־5.</p><div id="list"></div>`
+  :`<h2>דירוג מסכם</h2><p class="mute">בכל תחנה המוביל מקבל 100 והשאר ביחס אליו. הציון הוא הממוצע של ארבע התחנות, הדינמיקה וההתנהלות.</p><div class="row"><button class="main" data-a="csv" id="csv">הורדה לאקסל</button><button data-a="copy">העתקת הדירוג</button></div><div id="list"></div>`;
+  if($('csv'))$('csv').hidden=!dl;
+  draw();clock()}
+let stale=false;
+function draw(){
+  const f=document.activeElement;if(f&&$('list')?.contains(f)&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)){stale=true;return}stale=false;
+  const key=f?.dataset?.k;$('name').textContent=conf().name||'גיבוש צנחנים';if(f!==$('date'))$('date').value=conf().date||'';
+  const s=ST.find(x=>x[0]===tab),{all,top}=scores(),P=people();let h='';
+  if(s){const m=cfg('m',s);$('round').textContent=cfg('r',s);$('of').textContent=!m?'':m>cfg('r',s)?`נשארו ${m-cfg('r',s)} מתוך ${m}`:`הושלמו כל ${m} המקצים`;
+    const done=cfg('r',s);$('hint').textContent=done?'הקשה על מספר מסמנת שהמועמד הגיע':'כדי לסמן מי הגיע, קודם לוחצים + כשהמקצה יוצא לפועל';const L=P.filter(c=>!c.out&&(!filter||String(c.number).startsWith(filter)));if(sort==='count')L.sort((a,b)=>b[s[0]]-a[s[0]]||a.number-b.number);
+    h=!P.length?none:!L.length?'<p class="mute">אין מועמד פעיל שמתאים לחיפוש.</p>':'<div class="grid">'+L.map(c=>`<article class="tile${top[s[0]]&&c[s[0]]===top[s[0]]?' lead':''}"><button class="hit${c[s[0]]>=done?' lock':''}" aria-disabled="${c[s[0]]>=done}" data-a="inc" data-n="${esc(c.number)}" data-v="1" data-k="i${esc(c.number)}" aria-label="מועמד ${esc(c.number)}, ספירה ${esc(c[s[0]])}, הוספת 1"><span class="num no">${esc(c.number)}</span><span class="num ct">${esc(c[s[0]])}</span></button><div class="row"><button data-a="inc" data-n="${esc(c.number)}" data-v="-1" data-k="d${esc(c.number)}" aria-label="הפחתת 1 למועמד ${esc(c.number)}">−</button><input data-f="${s[0]}Note" data-n="${esc(c.number)}" value="${esc(c[s[0]+'Note'])}" placeholder="הערה" aria-label="הערה למועמד ${esc(c.number)}"></div></article>`).join('')+'</div>'}
+  else if(tab==='setup')h=`<div class="row" style="justify-content:space-between"><h2>${P.length?P.filter(c=>!c.out).length+' מועמדים פעילים':'עוד אין מועמדים'}</h2></div><div class="people" style="margin-top:12px">${P.map(c=>`<div class="person${c.out?' out':''}"><span class="num">${esc(c.number)}</span><button data-a="out" data-n="${esc(c.number)}">${c.out?'החזרה':'פרש'}</button><button data-a="del" data-n="${esc(c.number)}" aria-label="הסרת מועמד ${esc(c.number)}">הסרה</button></div>`).join('')}</div>
+    <h2 style="margin-top:34px">כמה חזרות בכל מקצה</h2><div class="st h"><span>מקצה</span><span>חזרות</span></div>${ST.map(x=>`<div class="st"><b>${x[1]}</b><input type="number" min="0" max="99" data-c="m_${x[0]}" value="${esc(cfg('m',x)||'')}" placeholder="חופשי" aria-label="חזרות ב${x[1]}"></div>`).join('')}
+    <div class="add" style="margin-top:26px"><div><label for="ename">שם הגיבוש</label><input id="ename" maxlength="40" data-c="name" value="${esc(conf().name)}" placeholder="גיבוש צנחנים"></div><div style="align-self:end"><button data-a="reset">פתיחת גיבוש חדש</button></div></div>`;
+  else if(tab==='dynamics')h=!P.length?none:'<div class="dyn">'+P.filter(c=>!c.out).map(c=>`<article><span class="num">${esc(c.number)}</span>${RATE.map(r=>`<label for="${r[0]+esc(c.number)}">${r[1]}<output>${esc(c[r[0]])}</output></label><input type="range" min="1" max="10" id="${r[0]+esc(c.number)}" data-f="${r[0]}" data-n="${esc(c.number)}" value="${esc(c[r[0]])}">`).join('')}<textarea data-f="notes" data-n="${esc(c.number)}" placeholder="הערות כלליות" aria-label="הערות למועמד ${esc(c.number)}">${esc(c.notes)}</textarea></article>`).join('')+'</div>';
+  else h=!P.length?none:all.map(c=>{const nt=[...ST.map(x=>c[x[0]+'Note']&&x[1]+': '+c[x[0]+'Note']),c.notes].filter(Boolean);
+    return`<div class="res${c.out?' out':''}"><span class="num">${esc(c.number)}</span><div class="track"><i style="width:${c.score}%"></i></div><span class="num sc">${c.out?'פרש':c.score}</span><div class="more">${[...ST,...RATE].map(x=>x[1]+' '+esc(c[x[0]])).join(', ')}${nt.length?'<br>'+nt.map(esc).join('. '):''}</div><div class="more"><select data-f="rec" data-n="${esc(c.number)}" aria-label="החלטה למועמד ${esc(c.number)}">${REC.map((r,i)=>`<option value="${i}"${i===c.rec?' selected':''}>${r}</option>`).join('')}</select></div></div>`}).join('');
+  $('list').innerHTML=h;if(key)document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({preventScroll:true})}
+
+let tt;function say(m,fn){$('toast').firstElementChild.textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,fn?8000:4000)}
+$('undo').onclick=()=>{undoFn?.();$('toast').hidden=true;draw()};
+const restore=l=>l.forEach(c=>put('candidates/'+c.number,'set',c,{force:1}));
+const get=n=>read('candidates/'+n),norm=v=>/^\d{1,5}$/.test(v.trim())?String(+v.trim()):'';
+const table=()=>scores().all.map((c,i)=>({c,i:c.out?'':i+1}));
+const act={
+  tab:v=>{tab=v;filter='';frame();scrollTo({top:Math.min(scrollY,document.querySelector('header').offsetHeight)})},
+  round:v=>{const s=ST.find(x=>x[0]===tab),m=cfg('m',s);let r=Math.max(0,cfg('r',s)+ +v);if(m)r=Math.min(r,m);if(+v<0&&people().some(c=>c[tab]>r)){say('יש מועמדים שכבר סומנו במקצה הזה. קודם מפחיתים להם');return}setc({['r_'+tab]:r});draw()},
+  inc:(v,n)=>{const s=ST.find(x=>x[0]===tab),c=get(n),m=cfg('m',s);if(!c)return;let x=Math.max(0,(c[tab]||0)+ +v);const done=cfg('r',s);if(+v>0&&x>done){say(!done?'קודם מעדכנים למעלה שהמקצה יצא לפועל':m&&done>=m?`הושלמו כל ${m} המקצים`:`מועמד ${n} כבר סומן. קודם מעדכנים שהמקצה הבא יצא לפועל`);return}if(x!==c[tab]){edit(n,{[tab]:x});draw()}},
+  out:(v,n)=>{edit(n,{out:!get(n).out});draw()},
+  del:(v,n)=>{const c=get(n);put('candidates/'+n,'del');draw();say(`מועמד ${n} הוסר`,()=>restore([c]))},
+  reset:()=>$('ask').showModal(),
+  go:()=>{if(sw.on){sw.acc=el();sw.on=0}else sw.on=Date.now();ls('sw',sw);clock()},
+  lap:()=>{if(sw.on)sw.laps.push(el());else sw={on:0,acc:0,laps:[]};ls('sw',sw);clock()},
+  csv:async()=>{const q=x=>{x=String(x??'');if(/^[=+\-@]/.test(x))x="'"+x;return'"'+x.replace(/"/g,'""')+'"'};
+    const L=[['דירוג','מספר','ציון',...ST.flatMap(s=>[s[1],'הערת '+s[1]]),...RATE.map(r=>r[1]),'הערות','החלטה','סטטוס'],...table().map(({c,i})=>[i,c.number,c.score,...ST.flatMap(s=>[c[s[0]],c[s[0]+'Note']]),...RATE.map(r=>c[r[0]]),c.notes,REC[c.rec]||'',c.out?'פרש':'פעיל'])];
+    try{await dl.save({filename:`gibush-${conf().date||'summary'}.csv`,data:'\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')})}catch(e){if(e?.code!=='declined')say('ההורדה לא הצליחה. אפשר להעתיק את הדירוג')}},
+  copy:async()=>{try{await navigator.clipboard.writeText((conf().name||'גיבוש צנחנים')+(conf().date?' '+conf().date.split('-').reverse().join('.'):'')+'\n'+table().filter(x=>!x.c.out).map(({c,i})=>`${i}. מועמד ${c.number}: ${c.score}${c.rec?', '+REC[c.rec]:''}`).join('\n'));say('הדירוג הועתק')}catch{say('ההעתקה נחסמה בדפדפן')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.v,b.dataset.n)});
+$('no').onclick=()=>$('ask').close();
+$('yes').onclick=()=>{const old=people();$('ask').close();old.forEach(c=>put('candidates/'+c.number,'del'));const r={date:conf().date||'',...Object.fromEntries(ST.map(s=>['r_'+s[0],cfg('r',s)]))};setc({date:'',...Object.fromEntries(ST.map(s=>['r_'+s[0],0]))});draw();say('נפתח גיבוש חדש',()=>{restore(old);setc(r)})};
+document.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='one'){const n=norm($('n1').value);if(!n)return say('יש להזין מספר');if(get(n))return say('המספר הזה כבר קיים');put('candidates/'+n,'set',blank(n));$('n1').value='';$('n1').focus();draw()}});
+const wait={};
+const commit=t=>{clearTimeout(wait.t);wait.t=0;const{f,n}=t.dataset;if(!get(n))return;const v=/range/.test(t.type)||f==='rec'?+t.value:t.value;if(get(n)[f]!==v)edit(n,{[f]:v})};
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='filter'){filter=t.value.trim();draw()}
+  else if(t.dataset.f){if(t.type==='range')t.previousElementSibling.querySelector('output').textContent=t.value;else if(t.tagName!=='SELECT'){clearTimeout(wait.t);wait.t=setTimeout(()=>commit(t),500)}}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='sort'){sort=t.value;draw()}
+  else if(t.dataset.f){commit(t);if(t.tagName==='SELECT'||t.type==='range')t.blur()}
+  else if(t.dataset.c){const k=t.dataset.c;let v=t.value;if(t.type==='number')v=Math.max(0,Math.min(+t.max,Math.round(+v)||0));setc({[k]:v});stale=true}});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(stale)draw()},0));
+
+const start=d=>{if(d?.tab)tab=d.tab;if(!TABS.some(t=>t[0]===tab))tab='setup';frame();for(const i of['n1'])if(d?.[i]&&$(i))$(i).value=d[i]};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,n1:$('n1')?.value}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+
+(async()=>{
+  const use=async n=>{try{return await window.claude?.use?.(n)||null}catch{return null}};
+  use('downloads').then(x=>{dl=x||(window.claude?null:{save:async f=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([f.data],{type:'text/csv'}));l.download=f.filename;l.click()}});x=dl;if($('csv'))$('csv').hidden=!x});
+  const slow=setTimeout(()=>{if(mode==='load'){mode='local';status()}},10000);
+  const d=await use('db');clearTimeout(slow);
+  if(!d){mode='local';status();return}
+  db=d;mode='cloud';late=false;status();
+  const timer=setTimeout(()=>{late=true;status()},10000);
+  const ok=()=>{clearTimeout(timer);late=false;status();keep();draw()},bad=()=>{clearTimeout(timer);mode='local';db=null;status()};
+  db.collection('candidates').onSnapshot(q=>{if(q.metadata.fromCache)return;for(const p in base)if(p.startsWith('candidates/'))delete base[p];q.docs.forEach(x=>base['candidates/'+x.id]=x.data());ok()},bad);
+  db.doc(SET).onSnapshot(x=>{if(x.metadata.fromCache)return;if(x.exists)base[SET]=x.data();else delete base[SET];ok()},bad);
+  flush();
+})();
+}
+</script>
+</body></html>
