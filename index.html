@@ -161,7 +161,7 @@ function frame(){ls('tab',tab);
   :tab==='setup'?`<div class="add"><form id="one"><h2>הוספת מועמד</h2><label for="n1">מספר</label><div class="row"><input id="n1" inputmode="numeric" maxlength="5" autocomplete="off"><button class="main">הוספה</button></div></form></div><div id="list"></div>`
   :tab==='dynamics'?`<h2>דינמיקה קבוצתית</h2><p class="mute">ציון מ־1 עד 10. כל מועמד מתחיל מ־5.</p><div id="list"></div>`
   :tab==='weapon'?`<h2>פירוק והרכבה של נשק</h2><p class="mute">בוחרים ציון מ־1 עד 10. הקשה חוזרת על אותו ציון מבטלת אותו.</p><div id="list"></div>`
-  :`<h2>דירוג מסכם</h2><p class="mute">בספרינטים ובג'ריקנים המוביל מקבל 100 והשאר ביחס אליו. הציון הוא ממוצע של מה שכבר בוצע ודורג.</p><div class="row"><button class="main" data-a="csv" id="csv">הורדה לאקסל</button><button data-a="copy">העתקת הדירוג</button><button data-a="all" id="all">סיכום אוטומטי לכולם</button></div><p class="mute">הסיכום האוטומטי הוא טיוטה ש־Claude כותב מההערות, הציונים והסימונים. קוראים, מתקנים ומאשרים לפני שמחליטים.</p><div id="list"></div>`;
+  :`<h2>דירוג מסכם</h2><p class="mute">בספרינטים ובג'ריקנים המוביל מקבל 100 והשאר ביחס אליו. הציון הוא ממוצע של מה שכבר בוצע ודורג.</p><div class="row"><button class="main" data-a="csv" id="csv">הורדה לאקסל</button><button data-a="copy">העתקת הדירוג</button><button data-a="all" id="all">סיכום אוטומטי לכולם</button></div><p class="mute" id="how"></p><div id="list"></div>`;
   if($('csv'))$('csv').hidden=!dl;
   draw();clock()}
 let stale=false;
@@ -178,7 +178,7 @@ function draw(){
   else if(tab==='dynamics')h=!P.length?none:'<div class="dyn">'+P.filter(c=>!c.out).map(c=>`<article><span class="num">${esc(c.number)}</span>${RATE.slice(0,2).map(r=>`<label for="${r[0]+esc(c.number)}">${r[1]}<output>${esc(c[r[0]])}</output></label><input type="range" min="1" max="10" id="${r[0]+esc(c.number)}" data-f="${r[0]}" data-n="${esc(c.number)}" value="${esc(c[r[0]])}">`).join('')}<textarea data-f="notes" data-n="${esc(c.number)}" placeholder="הערות כלליות" aria-label="הערות למועמד ${esc(c.number)}">${esc(c.notes)}</textarea></article>`).join('')+'</div>';
   else if(tab==='weapon')h=!P.length?none:'<div class="dyn">'+P.filter(c=>!c.out).map(c=>{const n=esc(c.number);return`<article><div class="wh"><span class="num">${n}</span><b>${c.weaponScore?esc(c.weaponScore)+' מתוך 10':'טרם דורג'}</b></div><div class="scale" role="group" aria-label="ציון למועמד ${n}">${[1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-a="rate" data-n="${n}" data-v="${i}" data-k="w${n}-${i}" aria-pressed="${i===c.weaponScore}"${i<=c.weaponScore?' class="on"':''}>${i}</button>`).join('')}</div><input data-f="weaponNote" data-n="${n}" value="${esc(c.weaponNote)}" placeholder="הערה" aria-label="הערה למועמד ${n}"></article>`}).join('')+'</div>';
   else h=!P.length?none:all.map(c=>{const nt=[...ST.map(x=>c[x[0]+'Note']&&x[1]+': '+c[x[0]+'Note']),c.weaponNote&&'נשק: '+c.weaponNote,c.notes].filter(Boolean);
-    return`<div class="res${c.out?' out':''}"><span class="num">${esc(c.number)}</span><div class="track"><i style="width:${c.score}%"></i></div><span class="num sc">${c.out?'פרש':c.score}</span><div class="more">${[...ST,...RATE].map(x=>x[1]+' '+(x[0]==='weaponScore'&&!c.weaponScore?'טרם דורג':esc(c[x[0]]))).join(', ')}${nt.length?'<br>'+nt.map(esc).join('. '):''}</div><div class="more"><select data-f="rec" data-n="${esc(c.number)}" aria-label="החלטה למועמד ${esc(c.number)}">${REC.map((r,i)=>`<option value="${i}"${i===c.rec?' selected':''}>${r}</option>`).join('')}</select></div>${sumBox(c)}</div>`}).join('');if($('all'))$('all').hidden=!ask;
+    return`<div class="res${c.out?' out':''}"><span class="num">${esc(c.number)}</span><div class="track"><i style="width:${c.score}%"></i></div><span class="num sc">${c.out?'פרש':c.score}</span><div class="more">${[...ST,...RATE].map(x=>x[1]+' '+(x[0]==='weaponScore'&&!c.weaponScore?'טרם דורג':esc(c[x[0]]))).join(', ')}${nt.length?'<br>'+nt.map(esc).join('. '):''}</div><div class="more"><select data-f="rec" data-n="${esc(c.number)}" aria-label="החלטה למועמד ${esc(c.number)}">${REC.map((r,i)=>`<option value="${i}"${i===c.rec?' selected':''}>${r}</option>`).join('')}</select></div>${sumBox(c)}</div>`}).join('');if($('all')){$('all').hidden=!(ask||local);$('how').textContent=local?'הסיכום האוטומטי נבנה לפי תבנית קבועה מהציונים, הסימונים וההערות. קוראים, משלימים את נושא הבשלות ומתקנים לפני שמחליטים.':'הסיכום האוטומטי הוא טיוטה ש־Claude כותב מההערות, הציונים והסימונים. קוראים, מתקנים ומאשרים לפני שמחליטים.'}
   $('list').innerHTML=h;if(key)document.querySelector(`[data-k="${CSS.escape(key)}"]`)?.focus({preventScroll:true})}
 
 /* automatic summary: Claude drafts it from the evaluator's own records, the evaluator edits it */
@@ -212,19 +212,34 @@ ${TOPICS.map(t=>`- ${t[1]}: ${t[2]}`).join('\n')}
 ${JSON.stringify(facts(c),null,1)}
 
 החזר רק אובייקט JSON אחד: {"text":"...","grade":7}`;
+/* without Claude (the GitHub copy) the same summary is built from a fixed template */
+let local=false;
+function template(c){
+  const lvl=x=>x>=9?'גבוהה מאוד':x>=7?'גבוהה':x>=6?'טובה':x>=5?'בינונית':x>=3?'נמוכה':'נמוכה מאוד',rate=x=>`${x} מתוך 10, רמה ${lvl(x)}`;
+  const run=ST.filter(s=>cfg('r',s)>0),marks=[c.dynamicsScore,c.personalConductScore,...(c.weaponScore?[c.weaponScore]:[]),...run.map(s=>Math.min(1,c[s[0]]/cfg('r',s))*10)];
+  const g=Math.min(10,Math.max(1,Math.round(marks.reduce((a,x)=>a+x,0)/marks.length)));
+  const notes=[...ST.map(s=>c[s[0]+'Note']&&`${s[1]}: ${c[s[0]+'Note']}`),c.weaponNote&&`פירוק והרכבת נשק: ${c.weaponNote}`,c.notes].filter(Boolean).map(x=>x.trim().replace(/[.\s]+$/,''));
+  return{grade:g,text:[
+    `ביחסי אנוש ועבודת צוות קיבל המועמד ציון של ${rate(c.dynamicsScore)}.`,
+    `במשמעת, אחריות ויכולת השתלבות במסגרת קיבל ציון של ${rate(c.personalConductScore)}.`,
+    c.weaponScore?`בפירוק והרכבה של נשק קיבל ציון של ${rate(c.weaponScore)}.`:'',
+    run.length?`בנושא המוטיבציה לשרת בחטיבת הצנחנים, המאמץ במקצים: ${run.map(s=>`${s[1]} ${c[s[0]]} מתוך ${cfg('r',s)}`).join(', ')}.`:'בנושא המוטיבציה לשרת בחטיבת הצנחנים עוד אין נתונים מהמקצים.',
+    notes.length?`הערות המעריכים: ${notes.join('. ')}.`:'',
+    'בנושא הבשלות אין ציון נפרד, ויש להשלים אותו לפי התרשמות המעריך.',
+    `לסיכום, התרשמות כללית ברמה ${lvl(g)} לפי הנתונים שנרשמו.`].filter(Boolean).join(' ')}}
 async function sum(n,quiet){
-  const c=get(n);if(!c||!ask||busy.has(n))return false;
+  const c=get(n);if(!c||!(ask||local)||busy.has(n))return false;
   if(bare(c)){if(!quiet)say(`אין עדיין הערות, ציונים או סימונים למועמד ${n}`);return true}
   const key=sig(c),old={aiText:text(c),aiKey:c.aiKey||''};busy.add(n);draw();
-  try{const a=await ask.json(prompt(c),{cache:false}),f=Math.round(+a?.grade);
+  try{const a=local?template(c):await ask.json(prompt(c),{cache:false}),f=Math.round(+a?.grade);
     if(typeof a?.text!=='string'||!a.text.trim()||!(f>=1&&f<=10))throw{code:'invalid_json'};
     if(get(n))edit(n,{aiText:`${a.text.trim()}\n\nציון מסכם: ${f} מתוך 10`,aiKey:key});
     if(!quiet)say(`הסיכום של מועמד ${n} מוכן`,has(c)?()=>edit(n,old):null);return true}
-  catch(e){const k=e?.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(k)){ask=null;say('אין אישור להשתמש ב־Claude. אפשר לרענן את הדף ולאשר')}
+  catch(e){const k=e?.code;if(['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(k)){ask=null;local=true;say('אין אישור להשתמש ב־Claude. לחיצה נוספת תיצור סיכום לפי תבנית קבועה')}
     else say(k==='rate_limited'?'הגעת למגבלת השימוש. נסו שוב מאוחר יותר':k==='session_expired'?'צריך להתחבר מחדש ל־Claude':`הסיכום של מועמד ${n} לא נוצר. נסו שוב`);return false}
   finally{busy.delete(n);draw()}}
-const sumBox=c=>{const n=esc(c.number),b=busy.has(c.number);if(!has(c))return ask||b?`<div class="more"><button data-a="sum" data-n="${n}"${b?' disabled':''}>${b?'כותב סיכום, זה לוקח עד דקה':'סיכום אוטומטי'}</button></div>`:'';
-  return`<div class="more sum">${c.aiKey&&c.aiKey!==sig(c)?'<p class="old">הנתונים השתנו מאז שהסיכום נכתב.</p>':''}<label for="ai${n}">סיכום המועמד</label><textarea rows="8" id="ai${n}" data-f="aiText" data-n="${n}">${esc(text(c))}</textarea><div class="row"><button data-a="copy1" data-n="${n}">העתקה</button>${ask||b?`<button data-a="sum" data-n="${n}"${b?' disabled':''}>${b?'כותב סיכום':'כתיבה מחדש'}</button>`:''}</div></div>`};
+const sumBox=c=>{const n=esc(c.number),b=busy.has(c.number);if(!has(c))return ask||local||b?`<div class="more"><button data-a="sum" data-n="${n}"${b?' disabled':''}>${b?'כותב סיכום, זה לוקח עד דקה':'סיכום אוטומטי'}</button></div>`:'';
+  return`<div class="more sum">${c.aiKey&&c.aiKey!==sig(c)?'<p class="old">הנתונים השתנו מאז שהסיכום נכתב.</p>':''}<label for="ai${n}">סיכום המועמד</label><textarea rows="8" id="ai${n}" data-f="aiText" data-n="${n}">${esc(text(c))}</textarea><div class="row"><button data-a="copy1" data-n="${n}">העתקה</button>${ask||local||b?`<button data-a="sum" data-n="${n}"${b?' disabled':''}>${b?'כותב סיכום':'כתיבה מחדש'}</button>`:''}</div></div>`};
 
 let tt;function say(m,fn){$('toast').firstElementChild.textContent=m;undoFn=fn;$('undo').hidden=!fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,fn?8000:4000)}
 $('undo').onclick=()=>{undoFn?.();$('toast').hidden=true;draw()};
@@ -272,7 +287,7 @@ if(hot?.ready)hot.ready(start);else start(hot?.data);
 (async()=>{
   const use=async n=>{try{return await window.claude?.use?.(n)||null}catch{return null}};
   use('downloads').then(x=>{dl=x||(window.claude?null:{save:async f=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([f.data],{type:'text/csv'}));l.download=f.filename;l.click()}});x=dl;if($('csv'))$('csv').hidden=!x});
-  use('sample').then(x=>{ask=x;draw()});
+  use('sample').then(x=>{ask=x;local=!x;draw()});
   const slow=setTimeout(()=>{if(mode==='load'){mode='local';status()}},10000);
   const d=await use('db');clearTimeout(slow);
   if(!d){mode='local';status();return}
